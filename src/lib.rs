@@ -296,7 +296,8 @@ impl Default for ActivityPubManager {
                     id: "https://local.instance/users/local#main-key".into(),
                     key_type: "RsaSignature2017".into(),
                     owner: "https://local.instance/users/local".into(),
-                    public_key_pem: "-----BEGIN PUBLIC KEY-----\n...\n-----END PUBLIC KEY-----".into(),
+                    public_key_pem: "-----BEGIN PUBLIC KEY-----\n...\n-----END PUBLIC KEY-----"
+                        .into(),
                 },
                 endpoints: HashMap::new(),
                 inbox: "https://local.instance/users/local/inbox".into(),
@@ -323,7 +324,7 @@ impl ActivityPubManager {
     pub fn new() -> Self {
         Self::default()
     }
-    
+
     /// Create manager with local actor
     pub fn with_actor(actor: Actor) -> Self {
         Self {
@@ -331,7 +332,7 @@ impl ActivityPubManager {
             ..Default::default()
         }
     }
-    
+
     /// Add actor
     pub fn add_actor(&mut self, actor: Actor) -> String {
         let id = actor.id.clone();
@@ -339,7 +340,7 @@ impl ActivityPubManager {
         self.stats.total_actors += 1;
         id
     }
-    
+
     /// Remove actor
     pub fn remove_actor(&mut self, actor_id: &str) -> bool {
         if self.actors.remove(actor_id).is_some() {
@@ -348,7 +349,7 @@ impl ActivityPubManager {
         }
         false
     }
-    
+
     /// Get actor
     pub fn get_actor(&self, actor_id: &str) -> Option<&Actor> {
         if actor_id == self.local_actor.id {
@@ -357,14 +358,14 @@ impl ActivityPubManager {
             self.actors.get(actor_id)
         }
     }
-    
+
     /// Get all actors
     pub fn get_all_actors(&self) -> Vec<&Actor> {
         let mut actors = vec![&self.local_actor];
         actors.extend(self.actors.values());
         actors
     }
-    
+
     /// Add object
     pub fn add_object(&mut self, object: Object) -> String {
         let id = object.id.clone();
@@ -372,7 +373,7 @@ impl ActivityPubManager {
         self.stats.total_objects += 1;
         id
     }
-    
+
     /// Remove object
     pub fn remove_object(&mut self, object_id: &str) -> bool {
         if self.objects.remove(object_id).is_some() {
@@ -381,31 +382,33 @@ impl ActivityPubManager {
         }
         false
     }
-    
+
     /// Get object
     pub fn get_object(&self, object_id: &str) -> Option<&Object> {
         self.objects.get(object_id)
     }
-    
+
     /// Get all objects
     pub fn get_all_objects(&self) -> Vec<&Object> {
         self.objects.values().collect()
     }
-    
+
     /// Get objects by type
     pub fn get_objects_by_type(&self, object_type: &ObjectType) -> Vec<&Object> {
-        self.objects.values()
+        self.objects
+            .values()
             .filter(|o| o.object_type == *object_type)
             .collect()
     }
-    
+
     /// Get objects by actor
     pub fn get_objects_by_actor(&self, actor_id: &str) -> Vec<&Object> {
-        self.objects.values()
+        self.objects
+            .values()
             .filter(|o| o.attributed_to == actor_id)
             .collect()
     }
-    
+
     /// Add activity
     pub fn add_activity(&mut self, activity: Activity) -> String {
         let id = activity.id.clone();
@@ -413,7 +416,7 @@ impl ActivityPubManager {
         self.stats.total_activities += 1;
         id
     }
-    
+
     /// Remove activity
     pub fn remove_activity(&mut self, activity_id: &str) -> bool {
         if self.activities.remove(activity_id).is_some() {
@@ -422,41 +425,44 @@ impl ActivityPubManager {
         }
         false
     }
-    
+
     /// Get activity
     pub fn get_activity(&self, activity_id: &str) -> Option<&Activity> {
         self.activities.get(activity_id)
     }
-    
+
     /// Get all activities
     pub fn get_all_activities(&self) -> Vec<&Activity> {
         self.activities.values().collect()
     }
-    
+
     /// Get activities by type
     pub fn get_activities_by_type(&self, activity_type: &ActivityType) -> Vec<&Activity> {
-        self.activities.values()
+        self.activities
+            .values()
             .filter(|a| a.activity_type == *activity_type)
             .collect()
     }
-    
+
     /// Get activities by actor
     pub fn get_activities_by_actor(&self, actor_id: &str) -> Vec<&Activity> {
-        self.activities.values()
+        self.activities
+            .values()
             .filter(|a| a.actor == actor_id)
             .collect()
     }
-    
+
     /// Follow actor
     pub fn follow(&mut self, follower: &str, following: &str) -> bool {
-        self.follows.entry(follower.to_string())
-            .or_insert_with(Vec::new)
+        self.follows
+            .entry(follower.to_string())
+            .or_default()
             .push(following.to_string());
         self.stats.total_following += 1;
         self.stats.total_followers += 1;
         true
     }
-    
+
     /// Unfollow actor
     pub fn unfollow(&mut self, follower: &str, following: &str) -> bool {
         if let Some(following_list) = self.follows.get_mut(follower) {
@@ -469,31 +475,31 @@ impl ActivityPubManager {
         }
         false
     }
-    
+
     /// Get followers of actor
     pub fn get_followers(&self, actor_id: &str) -> Vec<String> {
-        self.follows.iter()
+        self.follows
+            .iter()
             .filter(|(_, following)| following.contains(&actor_id.to_string()))
             .map(|(follower, _)| follower.clone())
             .collect()
     }
-    
+
     /// Get following of actor
     pub fn get_following(&self, actor_id: &str) -> Vec<String> {
-        self.follows.get(actor_id)
-            .cloned()
-            .unwrap_or_default()
+        self.follows.get(actor_id).cloned().unwrap_or_default()
     }
-    
+
     /// Like object
     pub fn like(&mut self, actor_id: &str, object_id: &str) -> bool {
-        self.likes.entry(object_id.to_string())
-            .or_insert_with(Vec::new)
+        self.likes
+            .entry(object_id.to_string())
+            .or_default()
             .push(actor_id.to_string());
         self.stats.total_likes += 1;
         true
     }
-    
+
     /// Unlike object
     pub fn unlike(&mut self, actor_id: &str, object_id: &str) -> bool {
         if let Some(likes) = self.likes.get_mut(object_id) {
@@ -505,18 +511,19 @@ impl ActivityPubManager {
         }
         false
     }
-    
+
     /// Get likes for object
     pub fn get_likes(&self, object_id: &str) -> Vec<String> {
-        self.likes.get(object_id)
-            .cloned()
-            .unwrap_or_default()
+        self.likes.get(object_id).cloned().unwrap_or_default()
     }
-    
+
     /// Create note object
     pub fn create_note(&mut self, content: String, attributed_to: String) -> String {
         let object = Object {
-            id: format!("https://local.instance/notes/{}", self.stats.total_objects + 1),
+            id: format!(
+                "https://local.instance/notes/{}",
+                self.stats.total_objects + 1
+            ),
             object_type: ObjectType::Note,
             attributed_to,
             published: std::time::SystemTime::now()
@@ -524,7 +531,10 @@ impl ActivityPubManager {
                 .unwrap()
                 .as_secs(),
             updated: None,
-            url: format!("https://local.instance/notes/{}", self.stats.total_objects + 1),
+            url: format!(
+                "https://local.instance/notes/{}",
+                self.stats.total_objects + 1
+            ),
             name: String::new(),
             content,
             summary: None,
@@ -534,14 +544,22 @@ impl ActivityPubManager {
             audience: None,
             in_reply_to: None,
         };
-        
+
         self.add_object(object)
     }
-    
+
     /// Create article object
-    pub fn create_article(&mut self, title: String, content: String, attributed_to: String) -> String {
+    pub fn create_article(
+        &mut self,
+        title: String,
+        content: String,
+        attributed_to: String,
+    ) -> String {
         let object = Object {
-            id: format!("https://local.instance/articles/{}", self.stats.total_objects + 1),
+            id: format!(
+                "https://local.instance/articles/{}",
+                self.stats.total_objects + 1
+            ),
             object_type: ObjectType::Article,
             attributed_to,
             published: std::time::SystemTime::now()
@@ -549,7 +567,10 @@ impl ActivityPubManager {
                 .unwrap()
                 .as_secs(),
             updated: None,
-            url: format!("https://local.instance/articles/{}", self.stats.total_objects + 1),
+            url: format!(
+                "https://local.instance/articles/{}",
+                self.stats.total_objects + 1
+            ),
             name: title,
             content,
             summary: None,
@@ -559,14 +580,17 @@ impl ActivityPubManager {
             audience: None,
             in_reply_to: None,
         };
-        
+
         self.add_object(object)
     }
-    
+
     /// Create image object
     pub fn create_image(&mut self, url: String, attributed_to: String) -> String {
         let object = Object {
-            id: format!("https://local.instance/images/{}", self.stats.total_objects + 1),
+            id: format!(
+                "https://local.instance/images/{}",
+                self.stats.total_objects + 1
+            ),
             object_type: ObjectType::Image,
             attributed_to,
             published: std::time::SystemTime::now()
@@ -584,10 +608,10 @@ impl ActivityPubManager {
             audience: None,
             in_reply_to: None,
         };
-        
+
         self.add_object(object)
     }
-    
+
     /// Create create activity
     pub fn create_activity(&mut self, actor: String, object_id: String) -> String {
         let object = self.get_object(&object_id).cloned().unwrap_or(Object {
@@ -609,9 +633,12 @@ impl ActivityPubManager {
             audience: None,
             in_reply_to: None,
         });
-        
+
         let activity = Activity {
-            id: format!("https://local.instance/activities/{}", self.stats.total_activities + 1),
+            id: format!(
+                "https://local.instance/activities/{}",
+                self.stats.total_activities + 1
+            ),
             activity_type: ActivityType::Create,
             actor,
             object,
@@ -626,14 +653,17 @@ impl ActivityPubManager {
             bcc: vec![],
             audience: None,
         };
-        
+
         self.add_activity(activity)
     }
-    
+
     /// Create follow activity
     pub fn create_follow_activity(&mut self, actor: String, target: String) -> String {
         let object = Object {
-            id: format!("https://local.instance/follows/{}", self.stats.total_activities + 1),
+            id: format!(
+                "https://local.instance/follows/{}",
+                self.stats.total_activities + 1
+            ),
             object_type: ObjectType::Person,
             attributed_to: actor.clone(),
             published: std::time::SystemTime::now()
@@ -651,9 +681,12 @@ impl ActivityPubManager {
             audience: None,
             in_reply_to: None,
         };
-        
+
         let activity = Activity {
-            id: format!("https://local.instance/activities/{}", self.stats.total_activities + 1),
+            id: format!(
+                "https://local.instance/activities/{}",
+                self.stats.total_activities + 1
+            ),
             activity_type: ActivityType::Follow,
             actor,
             object,
@@ -668,10 +701,10 @@ impl ActivityPubManager {
             bcc: vec![],
             audience: None,
         };
-        
+
         self.add_activity(activity)
     }
-    
+
     /// Create like activity
     pub fn create_like_activity(&mut self, actor: String, object_id: String) -> String {
         let object = self.get_object(&object_id).cloned().unwrap_or(Object {
@@ -693,9 +726,12 @@ impl ActivityPubManager {
             audience: None,
             in_reply_to: None,
         });
-        
+
         let activity = Activity {
-            id: format!("https://local.instance/activities/{}", self.stats.total_activities + 1),
+            id: format!(
+                "https://local.instance/activities/{}",
+                self.stats.total_activities + 1
+            ),
             activity_type: ActivityType::Like,
             actor,
             object,
@@ -710,15 +746,15 @@ impl ActivityPubManager {
             bcc: vec![],
             audience: None,
         };
-        
+
         self.add_activity(activity)
     }
-    
+
     /// Get federation statistics
     pub fn get_statistics(&self) -> &FederationStatistics {
         &self.stats
     }
-    
+
     /// Export federation data
     pub fn export_data(&self) -> FederationExport {
         FederationExport {
@@ -730,26 +766,26 @@ impl ActivityPubManager {
             likes: self.likes.clone(),
         }
     }
-    
+
     /// Import federation data
     pub fn import_data(&mut self, export: FederationExport) {
         self.local_actor = export.local_actor;
-        
+
         for actor in export.actors {
             self.actors.insert(actor.id.clone(), actor);
         }
-        
+
         for object in export.objects {
             self.objects.insert(object.id.clone(), object);
         }
-        
+
         for activity in export.activities {
             self.activities.insert(activity.id.clone(), activity);
         }
-        
+
         self.follows = export.follows;
         self.likes = export.likes;
-        
+
         // Recalculate statistics
         self.stats.total_actors = self.actors.len() as u64;
         self.stats.total_objects = self.objects.len() as u64;
@@ -780,10 +816,10 @@ pub struct FederationExport {
 #[cfg(test)]
 mod tests {
     use super::*;
-    
+
     #[test]
     fn test_object_type() {
-        let types = vec![
+        let types = [
             ObjectType::Person,
             ObjectType::Organization,
             ObjectType::Application,
@@ -800,10 +836,10 @@ mod tests {
         ];
         assert_eq!(types.len(), 13);
     }
-    
+
     #[test]
     fn test_activity_type() {
-        let types = vec![
+        let types = [
             ActivityType::Create,
             ActivityType::Update,
             ActivityType::Delete,
@@ -821,7 +857,7 @@ mod tests {
         ];
         assert_eq!(types.len(), 14);
     }
-    
+
     #[test]
     fn test_actor_creation() {
         let actor = Actor {
@@ -849,11 +885,11 @@ mod tests {
             image: None,
             attachment: vec![],
         };
-        
+
         assert_eq!(actor.id, "https://example.com/users/test");
         assert_eq!(actor.actor_type, ObjectType::Person);
     }
-    
+
     #[test]
     fn test_object_creation() {
         let object = Object {
@@ -872,12 +908,12 @@ mod tests {
             audience: None,
             in_reply_to: None,
         };
-        
+
         assert_eq!(object.id, "https://example.com/notes/1");
         assert_eq!(object.object_type, ObjectType::Note);
         assert_eq!(object.content, "Test note");
     }
-    
+
     #[test]
     fn test_activity_creation() {
         let activity = Activity {
@@ -908,22 +944,22 @@ mod tests {
             bcc: vec![],
             audience: None,
         };
-        
+
         assert_eq!(activity.id, "https://example.com/activities/1");
         assert_eq!(activity.activity_type, ActivityType::Create);
     }
-    
+
     #[test]
     fn test_manager_creation() {
         let manager = ActivityPubManager::new();
         assert_eq!(manager.get_statistics().total_actors, 0);
         assert_eq!(manager.get_statistics().total_objects, 0);
     }
-    
+
     #[test]
     fn test_add_actor() {
         let mut manager = ActivityPubManager::new();
-        
+
         let actor = Actor {
             id: "https://example.com/users/test".into(),
             actor_type: ObjectType::Person,
@@ -949,16 +985,18 @@ mod tests {
             image: None,
             attachment: vec![],
         };
-        
+
         manager.add_actor(actor);
         assert_eq!(manager.get_statistics().total_actors, 1);
-        assert!(manager.get_actor("https://example.com/users/test").is_some());
+        assert!(manager
+            .get_actor("https://example.com/users/test")
+            .is_some());
     }
-    
+
     #[test]
     fn test_add_object() {
         let mut manager = ActivityPubManager::new();
-        
+
         let object = Object {
             id: "https://example.com/notes/1".into(),
             object_type: ObjectType::Note,
@@ -975,66 +1013,105 @@ mod tests {
             audience: None,
             in_reply_to: None,
         };
-        
+
         manager.add_object(object);
         assert_eq!(manager.get_statistics().total_objects, 1);
         assert!(manager.get_object("https://example.com/notes/1").is_some());
     }
-    
+
     #[test]
     fn test_follow_unfollow() {
         let mut manager = ActivityPubManager::new();
-        
-        manager.follow("https://example.com/users/user1", "https://example.com/users/user2");
-        assert!(manager.get_followers("https://example.com/users/user2").contains(&"https://example.com/users/user1".to_string()));
-        
-        manager.unfollow("https://example.com/users/user1", "https://example.com/users/user2");
-        assert!(!manager.get_followers("https://example.com/users/user2").contains(&"https://example.com/users/user1".to_string()));
+
+        manager.follow(
+            "https://example.com/users/user1",
+            "https://example.com/users/user2",
+        );
+        assert!(manager
+            .get_followers("https://example.com/users/user2")
+            .contains(&"https://example.com/users/user1".to_string()));
+
+        manager.unfollow(
+            "https://example.com/users/user1",
+            "https://example.com/users/user2",
+        );
+        assert!(!manager
+            .get_followers("https://example.com/users/user2")
+            .contains(&"https://example.com/users/user1".to_string()));
     }
-    
+
     #[test]
     fn test_like_unlike() {
         let mut manager = ActivityPubManager::new();
-        
-        manager.like("https://example.com/users/user1", "https://example.com/notes/1");
-        assert!(manager.get_likes("https://example.com/notes/1").contains(&"https://example.com/users/user1".to_string()));
-        
-        manager.unlike("https://example.com/users/user1", "https://example.com/notes/1");
-        assert!(!manager.get_likes("https://example.com/notes/1").contains(&"https://example.com/users/user1".to_string()));
+
+        manager.like(
+            "https://example.com/users/user1",
+            "https://example.com/notes/1",
+        );
+        assert!(manager
+            .get_likes("https://example.com/notes/1")
+            .contains(&"https://example.com/users/user1".to_string()));
+
+        manager.unlike(
+            "https://example.com/users/user1",
+            "https://example.com/notes/1",
+        );
+        assert!(!manager
+            .get_likes("https://example.com/notes/1")
+            .contains(&"https://example.com/users/user1".to_string()));
     }
-    
+
     #[test]
     fn test_create_note() {
         let mut manager = ActivityPubManager::new();
-        
-        let note_id = manager.create_note("Test note content".into(), "https://example.com/users/test".into());
+
+        let note_id = manager.create_note(
+            "Test note content".into(),
+            "https://example.com/users/test".into(),
+        );
         assert!(manager.get_object(&note_id).is_some());
-        assert_eq!(manager.get_object(&note_id).unwrap().content, "Test note content");
+        assert_eq!(
+            manager.get_object(&note_id).unwrap().content,
+            "Test note content"
+        );
     }
-    
+
     #[test]
     fn test_create_activity() {
         let mut manager = ActivityPubManager::new();
-        
-        let note_id = manager.create_note("Test note".into(), "https://example.com/users/test".into());
+
+        let note_id =
+            manager.create_note("Test note".into(), "https://example.com/users/test".into());
         let activity_id = manager.create_activity("https://example.com/users/test".into(), note_id);
-        
+
         assert!(manager.get_activity(&activity_id).is_some());
-        assert_eq!(manager.get_activity(&activity_id).unwrap().activity_type, ActivityType::Create);
+        assert_eq!(
+            manager.get_activity(&activity_id).unwrap().activity_type,
+            ActivityType::Create
+        );
     }
-    
+
     #[test]
     fn test_export_import() {
         let mut manager = ActivityPubManager::new();
         manager.create_note("Test note".into(), "https://example.com/users/test".into());
-        manager.follow("https://example.com/users/user1", "https://example.com/users/user2");
-        
+        manager.follow(
+            "https://example.com/users/user1",
+            "https://example.com/users/user2",
+        );
+
         let export = manager.export_data();
-        
+
         let mut manager2 = ActivityPubManager::new();
         manager2.import_data(export);
-        
-        assert_eq!(manager2.get_statistics().total_objects, manager.get_statistics().total_objects);
-        assert_eq!(manager2.get_statistics().total_followers, manager.get_statistics().total_followers);
+
+        assert_eq!(
+            manager2.get_statistics().total_objects,
+            manager.get_statistics().total_objects
+        );
+        assert_eq!(
+            manager2.get_statistics().total_followers,
+            manager.get_statistics().total_followers
+        );
     }
 }
