@@ -6,7 +6,7 @@
 use std::collections::HashMap;
 
 /// ActivityPub object type
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum ObjectType {
     /// Person actor
     Person,
@@ -37,7 +37,7 @@ pub enum ObjectType {
 }
 
 /// Activity type
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum ActivityType {
     /// Create activity
     Create,
@@ -70,7 +70,7 @@ pub enum ActivityType {
 }
 
 /// ActivityPub actor
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Actor {
     /// Actor ID (URL)
     pub id: String,
@@ -111,7 +111,7 @@ pub struct Actor {
 }
 
 /// Public key
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct PublicKey {
     /// Key ID
     pub id: String,
@@ -124,7 +124,7 @@ pub struct PublicKey {
 }
 
 /// Attachment
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Attachment {
     /// Attachment type
     pub attachment_type: String,
@@ -139,7 +139,7 @@ pub struct Attachment {
 }
 
 /// ActivityPub object
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Object {
     /// Object ID
     pub id: String,
@@ -172,7 +172,7 @@ pub struct Object {
 }
 
 /// Tag
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Tag {
     /// Tag type
     pub tag_type: String,
@@ -183,7 +183,7 @@ pub struct Tag {
 }
 
 /// ActivityPub activity
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Activity {
     /// Activity ID
     pub id: String,
@@ -210,7 +210,7 @@ pub struct Activity {
 }
 
 /// Federation server
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct FederationServer {
     /// Server domain
     pub domain: String,
@@ -227,7 +227,7 @@ pub struct FederationServer {
 }
 
 /// Server statistics
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct ServerStatistics {
     /// Total activities received
     pub activities_received: u64,
@@ -242,7 +242,7 @@ pub struct ServerStatistics {
 }
 
 /// ActivityPub federation manager
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ActivityPubManager {
     /// Local actor
     pub local_actor: Actor,
@@ -261,7 +261,7 @@ pub struct ActivityPubManager {
 }
 
 /// Federation statistics
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct FederationStatistics {
     /// Total actors
     pub total_actors: u64,
@@ -794,10 +794,27 @@ impl ActivityPubManager {
         self.stats.total_following = self.follows.len() as u64;
         self.stats.total_likes = self.likes.values().map(|v| v.len()).sum::<usize>() as u64;
     }
+
+    /// Persist federation state as JSON.
+    pub fn save_to(&self, path: &std::path::Path) -> anyhow::Result<()> {
+        let json = serde_json::to_string_pretty(&self.export_data())?;
+        std::fs::write(path, json)?;
+        Ok(())
+    }
+
+    /// Load federation state from JSON written by `save_to`.
+    pub fn load_from(&mut self, path: &std::path::Path) -> anyhow::Result<bool> {
+        if !path.exists() {
+            return Ok(false);
+        }
+        let export: FederationExport = serde_json::from_str(&std::fs::read_to_string(path)?)?;
+        self.import_data(export);
+        Ok(true)
+    }
 }
 
 /// Federation export data
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct FederationExport {
     /// Local actor
     pub local_actor: Actor,
