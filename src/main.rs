@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! sigmaos-activitypub — ActivityPub federation state CLI.
 //!
 //! Usage:

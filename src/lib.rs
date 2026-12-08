@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! SigmaOS-activitypub — comprehensive ActivityPub federation component.
 //!
 //! Provides ActivityPub protocol implementation for federated social networking,
