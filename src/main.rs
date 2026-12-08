@@ -84,7 +84,7 @@ fn remote_actor(id: &str, name: &str, username: &str) -> Actor {
         manually_approves_followers: false,
         published: std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
-            .unwrap()
+            .unwrap_or_default()
             .as_secs(),
         public_key: PublicKey {
             id: format!("{base}#main-key"),

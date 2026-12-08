@@ -290,7 +290,7 @@ impl Default for ActivityPubManager {
                 manually_approves_followers: false,
                 published: std::time::SystemTime::now()
                     .duration_since(std::time::UNIX_EPOCH)
-                    .unwrap()
+                    .unwrap_or_default()
                     .as_secs(),
                 public_key: PublicKey {
                     id: "https://local.instance/users/local#main-key".into(),
@@ -528,7 +528,7 @@ impl ActivityPubManager {
             attributed_to,
             published: std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
+                .unwrap_or_default()
                 .as_secs(),
             updated: None,
             url: format!(
@@ -564,7 +564,7 @@ impl ActivityPubManager {
             attributed_to,
             published: std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
+                .unwrap_or_default()
                 .as_secs(),
             updated: None,
             url: format!(
@@ -595,7 +595,7 @@ impl ActivityPubManager {
             attributed_to,
             published: std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
+                .unwrap_or_default()
                 .as_secs(),
             updated: None,
             url: url.clone(),
@@ -620,7 +620,7 @@ impl ActivityPubManager {
             attributed_to: actor.clone(),
             published: std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
+                .unwrap_or_default()
                 .as_secs(),
             updated: None,
             url: object_id.clone(),
@@ -646,7 +646,7 @@ impl ActivityPubManager {
             result: None,
             published: std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
+                .unwrap_or_default()
                 .as_secs(),
             to: vec![],
             cc: vec![],
@@ -668,7 +668,7 @@ impl ActivityPubManager {
             attributed_to: actor.clone(),
             published: std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
+                .unwrap_or_default()
                 .as_secs(),
             updated: None,
             url: target.clone(),
@@ -694,7 +694,7 @@ impl ActivityPubManager {
             result: None,
             published: std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
+                .unwrap_or_default()
                 .as_secs(),
             to: vec![],
             cc: vec![],
@@ -713,7 +713,7 @@ impl ActivityPubManager {
             attributed_to: actor.clone(),
             published: std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
+                .unwrap_or_default()
                 .as_secs(),
             updated: None,
             url: object_id.clone(),
@@ -739,7 +739,7 @@ impl ActivityPubManager {
             result: None,
             published: std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
+                .unwrap_or_default()
                 .as_secs(),
             to: vec![],
             cc: vec![],
