@@ -1,6 +1,6 @@
 ---
 name: sigmaos-activitypub-maintenance
-description: Maintain SigmaOS-activitypub (system): Provides ActivityPub protocol implementation for federated social networking, including actors, activities, objects, and federation with other servers.
+description: "Maintain SigmaOS-activitypub (system): Provides ActivityPub protocol implementation for federated social networking, including actors, activities, objects, and federation with other servers."
 ---
 
 # SigmaOS-activitypub Maintenance & Parity Skill
