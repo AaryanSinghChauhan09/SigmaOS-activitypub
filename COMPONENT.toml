@@ -7,7 +7,7 @@ description = "Provides ActivityPub protocol implementation for federated social
 upstream = []
 
 [contract]
-provides = ["component"]
+provides = ["sigmaos-activitypub"]
 depends_on = ["SigmaOS-system"]
 
 [maturity]
