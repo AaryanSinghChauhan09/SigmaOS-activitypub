@@ -4,7 +4,7 @@ Provides ActivityPub protocol implementation for federated social networking, in
 
 ## Component contract
 
-- **Provides:** component
+- **Provides:** `sigmaos-activitypub`
 - **Depends on:** SigmaOS-system
 - **Maturity:** Implemented
 - **Language:** rust
