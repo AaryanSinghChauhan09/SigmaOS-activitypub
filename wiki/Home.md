@@ -4,7 +4,7 @@ This repository is currently a minimal no_std component identity scaffold. Its l
 
 ## Overview
 
-`SigmaOS-activitypub` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-activitypub` — Provides ActivityPub protocol implementation for federated social networking, including actors, activities, objects, and federation with other servers. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 
