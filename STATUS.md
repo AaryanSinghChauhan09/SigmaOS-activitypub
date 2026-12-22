@@ -4,7 +4,7 @@
 
 ## 1. Current Working Status
 
-- **Description:** This repository is currently a minimal no_std component identity scaffold. Its library exposes a Component named SigmaOS-activitypub.
+- **Description:** Provides ActivityPub protocol implementation for federated social networking, including actors, activities, objects, and federation with other servers.
 - **Working State:** **Implemented & Tested**
 - **Component Metadata:** Name `SigmaOS-activitypub` · Version `0.1.0` · Kind `common_lib` · Category `Developer Tools`
 - **Declared Maturity:** `Implemented` | **Active Registry (`COMPONENTS-ACTIVE.toml`):** No
