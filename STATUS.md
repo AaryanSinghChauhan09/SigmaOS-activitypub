@@ -63,6 +63,22 @@ Architectural and reliability patterns inspired by mature open-source components
 2. Add fuzzing/property-based tests for malformed wire frames, partial reads, and TLS/key-rotation edge cases.
 3. Integrate telemetry hooks and automated nftables/firewall policy verification.
 
+### 4.3 Debian-Track Readiness (Debian/Mint-style stability)
+
+`sigmaos-activitypub` provides ActivityPub federated social networking implementation used by Debian-track networking flows:
+
+- [ ] Signed `.deb` publish into `trixie-sigmaos` via `SigmaOS-pkgs-deb/scripts/publish-deb.sh` (maintainer GPG key `SIGMAOS_DEB_SIGN_KEY` from CI secrets).
+- [ ] Repo served over HTTPS at `SIGMAOS_DEB_REPO_URL`; referenced when building the Debian live image.
+- [ ] Installed-system verification on clean trixie: `apt install sigmaos-activitypub`; `piuparts` install/upgrade and `autopkgtest` smoke green in CI.
+- [ ] activitypub interoperates with Debian `activitypub` federation stack on trixie.
+
+### 4.4 Maintenance & R&D (Debian-like stability)
+
+- Track Debian federation/tooling stable releases and backport safe ActivityPub semantics compatible with SigmaOS identity.
+- Maintain a compatibility matrix: every activitypub command vs. Debian reference behavior, with exit-code fidelity notes.
+- Regression watch: run activitypub tests on every Debian point release in CI; record results in `wiki/Regression-matrix.md`.
+- Research: reproducible federation-fixture output for deterministic social-networking testing.
+
 <!-- sigmaos-whats-next:begin -->
 
 ## What's next
